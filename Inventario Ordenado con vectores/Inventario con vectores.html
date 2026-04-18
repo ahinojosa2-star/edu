@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inventario Ordenado</title>
+</head>
+<body>
+
+<h2>Inventario (Ordenado por Código)</h2>
+
+Código: <input type="text" id="codigo"><br>
+Nombre: <input type="text" id="nombre"><br>
+Cantidad: <input type="number" id="cantidad"><br>
+Costo: <input type="number" id="costo"><br><br>
+
+<button onclick="agregar()">Agregar (ordenado)</button>
+<button onclick="buscar()">Buscar</button>
+<button onclick="eliminar()">Eliminar</button>
+<button onclick="listar()">Listar</button>
+<button onclick="extraerPrimero()">Extraer primero</button>
+
+<div id="resultado"></div>
+
+<script>
+class Producto {
+    constructor(codigo, nombre, cantidad, costo) {
+        this.codigo = codigo;
+        this.nombre = nombre;
+        this.cantidad = cantidad;
+        this.costo = costo;
+    }
+
+    infoHtml() {
+        return `<p>Código: ${this.codigo} | Nombre: ${this.nombre} | Cantidad: ${this.cantidad} | Costo: ${this.costo}</p>`;
+    }
+}
+
+class Inventario {
+    constructor() {
+        this.productos = [];
+    }
+
+    // INSERTA ORDENADO (solo push/pop)
+    agregarOrdenado(prod) {
+        let aux = [];
+        let insertado = false;
+
+        while (this.productos.length > 0) {
+            let p = this.productos.pop();
+
+            if (!insertado && prod.codigo > p.codigo) {
+                aux.push(prod);
+                insertado = true;
+            }
+
+            aux.push(p);
+        }
+
+        if (!insertado) {
+            aux.push(prod);
+        }
+
+        while (aux.length > 0) {
+            this.productos.push(aux.pop());
+        }
+    }
+
+    buscar(cod) {
+        for (let i = 0; i < this.productos.length; i++) {
+            if (this.productos[i].codigo == cod) {
+                return this.productos[i];
+            }
+        }
+        return null;
+    }
+
+    eliminar(cod) {
+        let aux = [];
+        let eliminado = null;
+
+        while (this.productos.length > 0) {
+            let p = this.productos.pop();
+            if (p.codigo == cod && eliminado == null) {
+                eliminado = p;
+            } else {
+                aux.push(p);
+            }
+        }
+
+        while (aux.length > 0) {
+            this.productos.push(aux.pop());
+        }
+
+        return eliminado;
+    }
+
+    listar() {
+        let texto = "";
+        for (let i = 0; i < this.productos.length; i++) {
+            texto += this.productos[i].infoHtml();
+        }
+        return texto;
+    }
+
+    extraerPrimero() {
+        let aux = [];
+        let primero = null;
+
+        while (this.productos.length > 0) {
+            aux.push(this.productos.pop());
+        }
+
+        while (aux.length > 0) {
+            let p = aux.pop();
+            if (primero == null) {
+                primero = p;
+            } else {
+                this.productos.push(p);
+            }
+        }
+
+        return primero;
+    }
+}
+
+let inventario = new Inventario();
+
+function obtenerDatos() {
+    return new Producto(
+        document.getElementById("codigo").value,
+        document.getElementById("nombre").value,
+        document.getElementById("cantidad").value,
+        document.getElementById("costo").value
+    );
+}
+
+function mostrar(msg) {
+    document.getElementById("resultado").innerHTML = msg;
+}
+
+function agregar() {
+    inventario.agregarOrdenado(obtenerDatos());
+    mostrar("Producto agregado en orden");
+}
+
+function buscar() {
+    let cod = document.getElementById("codigo").value;
+    let p = inventario.buscar(cod);
+    mostrar(p ? p.infoHtml() : "No encontrado");
+}
+
+function eliminar() {
+    let cod = document.getElementById("codigo").value;
+    let p = inventario.eliminar(cod);
+    mostrar(p ? "Eliminado" : "No encontrado");
+}
+
+function listar() {
+    mostrar(inventario.listar());
+}
+
+function extraerPrimero() {
+    let p = inventario.extraerPrimero();
+    mostrar(p ? p.infoHtml() : "Inventario vacío");
+}
+</script>
+
+</body>
+</html>
